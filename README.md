@@ -3,13 +3,14 @@
 
 ![GitHub License](https://img.shields.io/github/license/thibmeu/rfc9500)
 
-[RFC 9500](https://www.rfc-editor.org/rfc/rfc9500.html) proposes a set of standard test keys. This repository presents the private and public keys, in different format to ease consumptions.
+[RFC 9500](https://www.rfc-editor.org/rfc/rfc9500.html) proposes a set of standard test keys. This repository provides those keys and the [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html) ML-DSA example keys in reusable formats.
 
 ## Table of Content
 
 * [RSA Keys](#rsa-keys)
 * [DLP Keys](#dlp-keys)
 * [ECDLP Keys](#ecdlp-keys)
+* [ML-DSA Keys](#ml-dsa-keys)
 * [Security Considerations](#security-considerations)
 * [FAQ](#faq)
 * [Development](#development)
@@ -65,11 +66,21 @@
 |private|[pem](./pem/testECCP521.pem)|[hex](./hex/testECCP521.hex)|[jwk](./jwk/testECCP521.json)|
 |public|[pem](./pem/testECCP521.pub.pem)|[hex](./hex/testECCP521.pub.hex)|[jwk](./jwk/testECCP521.pub.json)|
 
+## ML-DSA Keys
+
+[FIPS 204](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf) defines ML-DSA but does not publish example keys. These fixtures use the seed-format private keys and matching public keys from [RFC 9881, Appendix C](https://www.rfc-editor.org/rfc/rfc9881.html#appendix-C). Private hex files contain the 32-byte seed, not an expanded signing key. Public hex files contain the raw FIPS 204 public key, not the DER wrapper.
+
+|Parameter set|Private key|Public key|
+|--|--|--|
+|ML-DSA-44|[pem](./pem/testMLDSA44.pem), [hex](./hex/testMLDSA44.hex)|[pem](./pem/testMLDSA44.pub.pem), [hex](./hex/testMLDSA44.pub.hex)|
+|ML-DSA-65|[pem](./pem/testMLDSA65.pem), [hex](./hex/testMLDSA65.hex)|[pem](./pem/testMLDSA65.pub.pem), [hex](./hex/testMLDSA65.pub.hex)|
+|ML-DSA-87|[pem](./pem/testMLDSA87.pem), [hex](./hex/testMLDSA87.hex)|[pem](./pem/testMLDSA87.pub.pem), [hex](./hex/testMLDSA87.pub.hex)|
+
 ## Security considerations
 
 This software has not been audited. Please use at your sole discretion. With this in mind, dee security relies on the following:
 
-* [RFC 9500](https://www.rfc-editor.org/rfc/rfc9500.html) holds the source cryptographic material, and more.
+* The private keys are public test material from RFC 9500 and RFC 9881. Never use them to protect real data.
 
 ## FAQ
 
@@ -100,7 +111,7 @@ openssl x509 -req -in example_test.csr -signkey ./pem/testRSA1024.pem -out examp
 
 ### Run
 
-All development happens in [generate.sh](./scripts/generate.sh). The initial private key in PEM format have been taken from RFC 9500, along with their recommended name. The script has then been run to generate public keys, and hex encoded keys.
+[generate.sh](./scripts/generate.sh) derives the RFC 9500 fixtures from their private PEM keys. The ML-DSA fixtures are kept separately as static RFC 9881 examples.
 
 ```bash
 ./scripts/generate.sh
