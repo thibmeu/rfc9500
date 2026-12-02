@@ -3,13 +3,14 @@
 
 ![GitHub License](https://img.shields.io/github/license/thibmeu/rfc9500)
 
-[RFC 9500](https://www.rfc-editor.org/rfc/rfc9500.html) proposes a set of standard test keys. This repository provides those keys and the [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html) ML-DSA example keys in reusable formats.
+[RFC 9500](https://www.rfc-editor.org/rfc/rfc9500.html) proposes a set of standard test keys. This repository provides those keys, the [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html) Ed25519 example key, and the [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html) ML-DSA example keys in reusable formats.
 
 ## Table of Content
 
 * [RSA Keys](#rsa-keys)
 * [DLP Keys](#dlp-keys)
 * [ECDLP Keys](#ecdlp-keys)
+* [Ed25519 Key](#ed25519-key)
 * [ML-DSA Keys](#ml-dsa-keys)
 * [Security Considerations](#security-considerations)
 * [FAQ](#faq)
@@ -66,6 +67,15 @@
 |private|[pem](./pem/testECCP521.pem)|[hex](./hex/testECCP521.hex)|[jwk](./jwk/testECCP521.json)|
 |public|[pem](./pem/testECCP521.pub.pem)|[hex](./hex/testECCP521.pub.hex)|[jwk](./jwk/testECCP521.pub.json)|
 
+## Ed25519 Key
+
+This is `test-key-ed25519` from [RFC 9421, Appendix B.1.4](https://datatracker.ietf.org/doc/html/rfc9421#appendix-B.1.4), used in the [HTTP Message Signatures example](https://datatracker.ietf.org/doc/html/rfc9421#appendix-B.2.6). The hex files contain the raw 32-byte private seed and public key.
+
+|testEd25519||||
+|--|--|--|--|
+|private|[pem](./pem/testEd25519.pem)|[hex](./hex/testEd25519.hex)|[jwk](./jwk/testEd25519.json)|
+|public|[pem](./pem/testEd25519.pub.pem)|[hex](./hex/testEd25519.pub.hex)|[jwk](./jwk/testEd25519.pub.json)|
+
 ## ML-DSA Keys
 
 [FIPS 204](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf) defines ML-DSA but does not publish example keys. These fixtures use the seed-format private keys and matching public keys from [RFC 9881, Appendix C](https://www.rfc-editor.org/rfc/rfc9881.html#appendix-C). Private hex files contain the 32-byte seed, not an expanded signing key. Public hex files contain the raw FIPS 204 public key, not the DER wrapper.
@@ -80,7 +90,7 @@
 
 This software has not been audited. Please use at your sole discretion. With this in mind, dee security relies on the following:
 
-* The private keys are public test material from RFC 9500 and RFC 9881. Never use them to protect real data.
+* The private keys are public test material from RFC 9500, RFC 9421, and RFC 9881. Never use them to protect real data.
 
 ## FAQ
 
@@ -111,7 +121,7 @@ openssl x509 -req -in example_test.csr -signkey ./pem/testRSA1024.pem -out examp
 
 ### Run
 
-[generate.sh](./scripts/generate.sh) derives the RFC 9500 fixtures from their private PEM keys. The ML-DSA fixtures are kept separately as static RFC 9881 examples.
+[generate.sh](./scripts/generate.sh) derives the RFC 9500 fixtures from their private PEM keys. The Ed25519 and ML-DSA fixtures are kept separately as static examples.
 
 ```bash
 ./scripts/generate.sh

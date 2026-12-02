@@ -24,7 +24,7 @@ jobs:
         with:
           scandir: './scripts'
   jwk-validation:
-    name: JWK Validation
+    name: Key Fixture Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -38,3 +38,5 @@ jobs:
         run: uv sync
       - name: Validate JWK files
         run: uv run python3 scripts/validate_jwk.py
+      - name: Check RFC 9421 Ed25519 fixture
+        run: uv run python3 -m unittest discover -s scripts -p 'test_*.py'

@@ -7,6 +7,7 @@ import json
 import base64
 import sys
 from pathlib import Path
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.backends import default_backend
 
@@ -69,6 +70,24 @@ def validate_jwk_structure(jwk_file):
                 except Exception as e:
                     errors.append(f"Invalid {field} encoding: {e}")
 
+    elif jwk["kty"] == "OKP":
+        if jwk.get("crv") != "Ed25519":
+            errors.append("OKP curve must be Ed25519")
+        if "x" not in jwk:
+            errors.append("Missing required field: x")
+        if jwk_file.name.endswith(".pub.json") and "d" in jwk:
+            errors.append("Public OKP key must not contain d")
+
+        for field in ("x", "d"):
+            if field in jwk:
+                try:
+                    decoded = b64url_decode(jwk[field])
+                    encoded = base64.urlsafe_b64encode(decoded).rstrip(b"=").decode()
+                    if len(decoded) != 32 or encoded != jwk[field]:
+                        errors.append(f"{field} must be 32 bytes in unpadded base64url")
+                except (TypeError, ValueError) as e:
+                    errors.append(f"Invalid {field} encoding: {e}")
+
     else:
         errors.append(f"Unsupported key type: {jwk['kty']}")
 
@@ -106,6 +125,12 @@ def verify_jwk_matches_pem(jwk_file, pem_file):
             key_numbers = key.public_numbers()
             n_size = (key_numbers.n.bit_length() + 7) // 8
             return key_numbers.n.to_bytes(n_size, "big") == n_bytes
+
+        elif jwk["kty"] == "OKP":
+            key = serialization.load_pem_public_key(pem_data)
+            return isinstance(key, Ed25519PublicKey) and (
+                key.public_bytes_raw() == b64url_decode(jwk["x"])
+            )
 
     except Exception as e:
         print(f"Error verifying {jwk_file} against {pem_file}: {e}")
